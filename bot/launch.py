@@ -62,6 +62,9 @@ def wait_url(proc,timeout=90):
 
 
 def main():
+    if hasattr(sys.stdout,'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8',errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8',errors='replace')
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare',action='store_true',help='Only download and check cloudflared')
     args=parser.parse_args()
@@ -87,7 +90,7 @@ def main():
     tunnel=None; bot=None
     try:
         tunnel=subprocess.Popen([str(binary),'tunnel','--url',f'http://{host}:{settings.web_port}',
-                                 '--no-autoupdate','--protocol','http2'],
+                                 '--no-autoupdate'],
                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                                 text=True,encoding='utf-8',errors='replace',
                                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
