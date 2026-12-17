@@ -254,9 +254,10 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         await self.client.close()
 
     async def test_all_financial_requests_require_manager_signature(self):
+        today=time.strftime('%Y-%m-%d',time.gmtime())
         for raw in ['',signed(1),signed(auth_date=int(time.time())-4000),'invalid-data']:
             h={'X-Telegram-Init-Data':raw}
-            for method,path,body in [('GET','/api/summary?start=2026-10-01&end=2026-10-31',None),
+            for method,path,body in [('GET',f'/api/summary?start={today}&end={today}',None),
                                     ('POST','/api/expenses',{'amount':1,'note':'x','key':'key-0001'}),
                                     ('POST','/api/payments/unknown',{'action':'succeeded'})]:
                 r=await self.client.request(method,path,json=body,headers=h)
@@ -264,7 +265,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         h={'X-Telegram-Init-Data':signed()}
         r=await self.client.post('/api/expenses',headers=h,json={'amount':10000,'note':'Реклама','key':'request-0001'})
         self.assertEqual(r.status,200)
-        r=await self.client.get('/api/summary?start=2026-10-01&end=2026-10-31',headers=h)
+        r=await self.client.get(f'/api/summary?start={today}&end={today}',headers=h)
         self.assertEqual(r.status,200)
         d=await r.json()
         self.assertEqual(d['expense'],10000)
